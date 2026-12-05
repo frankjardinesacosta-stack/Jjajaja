@@ -1,0 +1,40 @@
+name: Crear IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar IPA
+        run: |
+          mkdir -p Payload
+
+          if [ ! -f app.zip ]; then
+            echo "No se encontró app.zip"
+            exit 1
+          fi
+
+          unzip -o app.zip -d extraido
+
+          APP=$(find extraido -name "*.app" -type d | head -n 1)
+
+          if [ -z "$APP" ]; then
+            echo "No se encontró ninguna aplicación .app"
+            exit 1
+          fi
+
+          cp -R "$APP" Payload/
+
+          zip -r Aplicacion.ipa Payload
+
+      - name: Descargar IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aplicacion-IPA
+          path: Aplicacion.ipa
